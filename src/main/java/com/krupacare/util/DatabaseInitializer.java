@@ -119,7 +119,7 @@ public class DatabaseInitializer implements ServletContextListener {
         }
     }
 
-    private int runSchemaScript(Connection con) throws IOExceptionprivate, SQLException  {
+    private int runSchemaScript(Connection con) throws IOException, SQLException  {
         String sql = readSchemaResource();
         List<String> statements = splitStatements(sql);
         int applied = 0;
