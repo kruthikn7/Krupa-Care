@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+         http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+
+    <display-name>KrupaCare</display-name>
+
+    <welcome-file-list>
+        <welcome-file>login.jsp</welcome-file>
+    </welcome-file-list>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <error-page>
+        <exception-type>java.lang.Exception</exception-type>
+        <location>/error.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+
+    <!--
+      Servlets are also annotated with @WebServlet, so explicit
+      mappings here are optional, but listed for clarity:
+        /register     -> RegisterServlet
+        /login        -> LoginServlet
+        /logout       -> LogoutServlet
+        /dashboard    -> DashboardServlet (Workspace)
+        /patient      -> PatientServlet (list, New Order, Register Patient, history, CSV export)
+        /doctor       -> DoctorServlet (Referring Doctors master)
+        /refcenter    -> RefCenterServlet (Reference Centers master)
+        /reportmaster -> ReportMasterServlet (category + test master)
+        /pricelist    -> PriceListServlet (bulk price editing)
+        /bill         -> BillServlet (single invoice / lab order view)
+        /bills        -> BillsServlet (searchable bill ledger)
+        /report       -> ReportServlet (Lab Reports listing)
+        /statistics   -> StatisticsServlet (Day Closing Summary, Bill Due Report, Receipts)
+        /comingsoon   -> ComingSoonServlet (placeholder for not-yet-built menu items)
+    -->
+
+</web-app>

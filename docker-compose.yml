@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: krupacare_root_pw
+      MYSQL_DATABASE: krupacare
+    ports:
+      # Host port 3307 (not 3306) on purpose - avoids clashing with any MySQL
+      # already running on your machine or in another container. The app
+      # itself never uses this; it talks to MySQL over the internal Docker
+      # network via "db:3306" (see the web service's DB_URL below). This
+      # mapping only matters if you want to connect a tool like MySQL
+      # Workbench directly to localhost:3307 to poke around the database.
+      - "3307:3306"
+    volumes:
+      - ./database/krupacare.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - krupacare_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pkrupacare_root_pw"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: "jdbc:mysql://db:3306/krupacare?useSSL=false&serverTimezone=UTC"
+      DB_USER: "root"
+      DB_PASS: "krupacare_root_pw"
+    ports:
+      - "8080:8080"
+
+volumes:
+  krupacare_db_data:

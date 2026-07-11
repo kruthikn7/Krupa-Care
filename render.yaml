@@ -1,0 +1,48 @@
+# =========================================================
+# Krupa Care - Render Blueprint
+#
+# NOTE: This file was written without the ability to test-deploy it
+# against Render's real infrastructure, so treat it as a strong starting
+# point rather than a guarantee. If Render's dashboard rejects a field
+# name here, it almost certainly means Render's Blueprint schema has
+# shifted since this was written - RENDER_DEPLOY.md has the equivalent
+# steps done by hand through the dashboard UI, which is the more
+# reliable path if this file gives you trouble.
+# =========================================================
+
+services:
+  # Private service: MySQL, only reachable by other services in this project
+  - type: pserv
+    name: krupacare-db
+    env: docker
+    dockerfilePath: ./db/Dockerfile
+    dockerContext: .
+    plan: starter
+    disk:
+      name: krupacare-db-disk
+      mountPath: /var/lib/mysql
+      sizeGB: 1
+    envVars:
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+      - key: MYSQL_DATABASE
+        value: krupacare
+
+  # Public web service: the app itself
+  - type: web
+    name: krupacare-web
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /login.jsp
+    envVars:
+      - key: DB_URL
+        value: jdbc:mysql://krupacare-db:3306/krupacare?useSSL=false&serverTimezone=UTC
+      - key: DB_USER
+        value: root
+      - key: DB_PASS
+        fromService:
+          name: krupacare-db
+          type: pserv
+          envVarKey: MYSQL_ROOT_PASSWORD
